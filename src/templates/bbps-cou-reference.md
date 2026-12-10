@@ -4,7 +4,8 @@ description: >
   Deep reference for Cashfree BBPS COU bill payment integration. Full request/response schemas
   for all 8 endpoints, field-level constraints, AgentDeviceInfo fields, BillerInfoResponse structure,
   BillPaymentRequestBody nested fields, error response format, polling strategy, fetch_requirement
-  values, and ticket lifecycle. Read after bbps-cou SKILL.md.
+  values, ticket lifecycle, the biller logo API, and BBPS webhook payloads and signature
+  verification. Read after bbps-cou SKILL.md.
 ---
 
 # Cashfree BBPS COU — Reference
@@ -19,6 +20,7 @@ description: >
 |---|---|---|---|
 | GET  | `/v1/billers/categories` | 200 | No request body |
 | POST | `/v1/billers/info` | 200 | Filter by biller_id, category |
+| GET  | `/v1/billers/{biller_id}/logo` | 200 | Returns the logo URL; 404 if the biller has no logo. 20 requests per 60 seconds |
 | POST | `/v1/billers/request/bill-fetch` | **202** / 200 | Async - returns ref_id; skip for DIRECT_PAY billers. 200 only with synchronous responses enabled |
 | POST | `/v1/billers/response/bill-fetch` | 200 | Poll with ref_id |
 | POST | `/v1/billers/request/bill-payment` | **202** / 200 | Async - returns transaction_ref_id. 200 only with synchronous responses enabled |
@@ -651,6 +653,7 @@ Error responses use `{message, code, type}` — no `status` or `data` fields.
 |---|---|---|---|
 | 400 | `invalid_request_error` | `bill_fetch_request.agent_id_missing` | Missing required field or validation failure |
 | 401 | `authentication_error` | `request_failed` | Invalid or missing auth headers |
+| 404 | `invalid_request_error` | `not_found` | Resource not found, e.g. a biller with no logo uploaded (`GET /v1/billers/{biller_id}/logo`) |
 | 429 | `rate_limit_error` | `request_failed` | Exceeded 100 requests per 60 seconds |
 | 500 | `api_error` | `internal_error` | Downstream NBBL error or internal error |
 
@@ -749,3 +752,172 @@ These indicate transport or switch-level failures between operating units, not a
 | `COU006` | Connect timeout at COU | `RETRIABLE` |
 | `COU007` | Read timeout at COU | `RETRIABLE` |
 | `COU008` | Unable to connect to COU | `RETRIABLE` |
+
+---
+
+## 15. Biller Logo — Full Schema
+
+```http
+GET /v1/billers/{biller_id}/logo
+```
+
+| Path param | Type | Rules |
+|---|---|---|
+| `biller_id` | string | The BBPS biller ID from biller info. Letters and digits only. |
+
+No request body. Uses the same headers as every other endpoint.
+
+### Response `data` (200 OK)
+
+| Field | Type | Description |
+|---|---|---|
+| `biller_id` | string | The biller ID the logo belongs to |
+| `logo_url` | string | URL of the biller's current logo image. Load the image from this URL |
+
+```json
+{
+  "status": "OK",
+  "message": "Biller logo fetched successfully",
+  "data": {
+    "biller_id": "UPCL123",
+    "logo_url": "https://<cdn-host>/billers/UPCL123.png"
+  }
+}
+```
+
+### Errors
+
+| HTTP Status | `code` | When |
+|---|---|---|
+| 400 | validation error | `biller_id` has characters other than letters and digits |
+| 404 | `not_found` | Unknown `biller_id`, or the biller has no logo uploaded (`message`: `"No logo uploaded for biller <biller_id>"`) |
+| 429 | `request_failed` | More than 20 logo requests in 60 seconds |
+
+Not every biller has a logo. Treat 404 as "no logo" and show a placeholder. Cache `logo_url` per biller, and refresh it occasionally rather than on every render.
+
+---
+
+## 16. Webhooks — Full Schema
+
+BBPS webhooks are configured in the BBPS COU merchant dashboard under **Webhooks → Configuration** (endpoint URL, version `2026-01-01`, events, optional retry policy). An endpoint must answer the dashboard's test call with HTTP 2xx before it can be saved. **Webhooks → Logs** shows each delivery and can be filtered by status and webhook type, or searched by entity ID. Webhooks need Payment Gateway to be activated on the account.
+
+### Request
+
+- Method: `POST` to your endpoint URL, `Content-Type: application/json`.
+- Fields with no value are left out of the payload.
+- Retries (per the retry policy you set) resend the same payload, with the same `webhook_id`.
+
+| Header | Description |
+|---|---|
+| `X-Webhook-Timestamp` | Unix time in milliseconds when the webhook was signed |
+| `X-Webhook-Signature` | Lowercase hex HMAC-SHA256 of `<X-Webhook-Timestamp>.<raw body>`, keyed with your Payment Gateway API client secret |
+| `x-webhook-version` | The version selected for the endpoint, e.g. `2026-01-01` |
+
+### Event names
+
+| Dashboard event | `event` in payload | `webhook_id` format |
+|---|---|---|
+| `BBPS_BILL_PAYMENT_STATUS` | `BILL_PAYMENT_STATUS` | `BILL_PAYMENT_<id>` |
+| `BBPS_BILL_FETCH_STATUS` | `BILL_FETCH_STATUS` | `BILL_FETCH_<id>` |
+| `BBPS_BILL_VALIDATION_STATUS` | `BILL_VALIDATION_STATUS` | `BILL_VALIDATION_<id>` |
+| `BBPS_BILLER_MDM_UPDATED` | `BILLER_MDM_UPDATED` | — |
+
+### `BILL_PAYMENT_STATUS`
+
+| Field | Type | Description |
+|---|---|---|
+| `webhook_id` | string | ID of this notification |
+| `version` | string | Payload version, `"1.0"` |
+| `event` | string | `"BILL_PAYMENT_STATUS"` |
+| `status` | string | Payment status, e.g. `SUCCESS`, `FAILED` |
+| `agent_id` | string | Agent ID used for the payment |
+| `bill_fetch_ref_id` | string | `ref_id` of the bill fetch |
+| `transaction_ref_id` | string | Transaction reference from the bill payment request |
+| `approval_ref_num` | string | Approval reference from the biller |
+| `response_code` | string | `"000"` on success |
+| `response_reason` | string | e.g. `"Successful"` |
+| `compliance_resp_cd` | string | Compliance error code on failure (see §14) |
+| `compliance_reason` | string | Compliance error reason on failure |
+| `bill_details` | object | `customer_params.tag[]`, as in the bill payment status response |
+| `biller_response` | object | `customer_name`, `amount`, `cust_conv_fee`, `due_date`, `bill_date`, `bill_number`, `bill_period`, ... |
+
+### `BILL_FETCH_STATUS`
+
+Same fields as `BILL_PAYMENT_STATUS`, without `transaction_ref_id`. It may also carry `additional_info.tag[]`.
+
+```json
+{
+  "webhook_id": "BILL_FETCH_5678",
+  "version": "1.0",
+  "event": "BILL_FETCH_STATUS",
+  "status": "SUCCESS",
+  "agent_id": "AGENT001",
+  "bill_fetch_ref_id": "REF20241201001",
+  "approval_ref_num": "NBBL_APPR_001",
+  "response_code": "000",
+  "response_reason": "Successful",
+  "bill_details": { "customer_params": { "tag": [{ "name": "Consumer Number", "value": "12345678" }] } },
+  "biller_response": {
+    "customer_name": "John Doe",
+    "amount": "1200.00",
+    "due_date": "2024-12-31",
+    "bill_number": "BILL2024001",
+    "bill_period": "NOV-2024"
+  }
+}
+```
+
+### `BILL_VALIDATION_STATUS`
+
+For `VALIDATE_AND_PAY` billers. Fields: `webhook_id`, `version`, `event` (`"BILL_VALIDATION_STATUS"`), `status`, `agent_id`, `ref_id`, `approval_ref_num`, `response_code`, `response_reason`, `compliance_resp_cd`, `compliance_reason`, `additional_info`. There is no `bill_details` or `biller_response`, the same as the validation poll response.
+
+### `BILLER_MDM_UPDATED`
+
+Sent by a periodic run when billers were updated in the last 24 hours. Large updates are split into several webhooks of up to 50 billers each.
+
+```json
+{
+  "webhook_id": "<id>",
+  "version": "1.0",
+  "event": "BILLER_MDM_UPDATED",
+  "billers": [
+    {
+      "biller_id": "UPCL123",
+      "biller_name": "Example Electricity Board",
+      "biller_category_name": "Electricity",
+      "fetch_requirement": "MANDATORY",
+      "payment_amount_exactness": "Exact"
+    }
+  ]
+}
+```
+
+Each entry in `billers[]` has the same shape as a `BillerInfoResponse` (§5). Refresh your cached biller info with it.
+
+### Verifying the signature
+
+Compute the HMAC over the **raw** request body, before any JSON parsing or re-serialisation, because re-serialised JSON will not match.
+
+```python
+import hashlib, hmac
+
+def verify_bbps_webhook(raw_body: bytes, timestamp: str, signature: str, client_secret: str) -> bool:
+    message = timestamp.encode() + b"." + raw_body
+    expected = hmac.new(client_secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+```
+
+```java
+Mac mac = Mac.getInstance("HmacSHA256");
+mac.init(new SecretKeySpec(clientSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+String expected = HexFormat.of().formatHex(
+    mac.doFinal((timestamp + "." + rawBody).getBytes(StandardCharsets.UTF_8)));
+boolean valid = MessageDigest.isEqual(
+    expected.getBytes(StandardCharsets.UTF_8), signature.getBytes(StandardCharsets.UTF_8));
+```
+
+### Handling rules
+
+- Answer with HTTP 2xx as soon as the signature is verified, and do the processing asynchronously.
+- Deduplicate on `webhook_id` + `status`, because retries can deliver the same webhook more than once.
+- Webhooks are a faster path, not a guarantee. Keep polling the status APIs as the fallback when a webhook has not arrived.

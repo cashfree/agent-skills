@@ -7,12 +7,13 @@ description: >
   complaint, agent_id, biller_id, ref_id, bill_fetch_ref_id, transaction_ref_id, ACCEPTED, PROCESSING,
   biller categories, biller info, customer_params, bill_details, biller_response, NBBL, NPCI, COU,
   utility bill, recurring bill, complaint ticket, synchronous response, sync response, data.result,
-  HTTP 200 vs 202.
+  HTTP 200 vs 202, biller logo, logo_url, BBPS webhooks, webhook signature, X-Webhook-Signature,
+  BILL_PAYMENT_STATUS, BILL_FETCH_STATUS, BILLER_MDM_UPDATED, merchant dashboard webhooks tab.
 ---
 
 # Cashfree BBPS COU — Bill Payments
 
-> **References available:** This SKILL.md covers the end-to-end bill payment flow and the happy path for all endpoints. For full request/response schemas, field-level constraints, error codes, and the complaint/ticket lifecycle — read `references/REFERENCE.md` in this directory.
+> **References available:** This SKILL.md covers the end-to-end bill payment flow and the happy path for all endpoints. For full request/response schemas, field-level constraints, error codes, the complaint/ticket lifecycle, the biller logo API and the full webhook payloads — read `references/REFERENCE.md` in this directory.
 
 ---
 
@@ -22,7 +23,8 @@ description: >
 
 - The merchant (acting as an **Agent Institution**) needs to facilitate bill payments on behalf of customers across BBPS-registered billers — electricity boards, gas companies, broadband ISPs, insurance providers, DTH operators, etc.
 - The merchant wants to **fetch bills**, **pay bills**, and optionally **raise support tickets** via the Cashfree BBPS COU platform.
-- The merchant needs to **look up biller metadata** (categories, biller-specific input params, payment modes, amount limits).
+- The merchant needs to **look up biller metadata** (categories, biller-specific input params, payment modes, amount limits) or **show biller logos** in its app.
+- The merchant wants to **receive BBPS webhooks** (bill fetch, bill validation and bill payment results, biller list updates) and configure them from the **Webhooks** tab of the BBPS COU merchant dashboard.
 
 ### When NOT to use this skill
 
@@ -97,6 +99,7 @@ Use biller `SWAR00027NAT2J` (category: Loan Repayment) to test without real cust
 |---|---|---|
 | Get biller categories | GET | `/v1/billers/categories` |
 | Get biller info | POST | `/v1/billers/info` |
+| Get biller logo | GET | `/v1/billers/{biller_id}/logo` |
 | Initiate bill fetch | POST | `/v1/billers/request/bill-fetch` |
 | Get bill fetch status | POST | `/v1/billers/response/bill-fetch` |
 | Initiate bill payment | POST | `/v1/billers/request/bill-payment` |
@@ -212,6 +215,30 @@ Content-Type: application/json
 Response includes `biller_customer_params`, `biller_payment_modes`, `fetch_requirement`, and `payment_amount_exactness`.
 
 > **Tip:** Cache the biller categories and biller info responses — this data changes infrequently. Avoid calling these on every user request.
+
+#### Biller logo (optional)
+
+To show a biller's logo in your app, call the logo API with the `biller_id` from biller info. It returns a URL to the logo image; it does not return the image itself.
+
+```http
+GET /v1/billers/{biller_id}/logo
+```
+
+Response (HTTP 200):
+```json
+{
+  "status": "OK",
+  "message": "Biller logo fetched successfully",
+  "data": {
+    "biller_id": "UPCL123",
+    "logo_url": "https://<cdn-host>/billers/UPCL123.png"
+  }
+}
+```
+
+- `biller_id` must be letters and digits only. Any other value returns HTTP 400.
+- A biller with no logo uploaded, or an unknown `biller_id`, returns HTTP 404 (`code` = `not_found`). Show a placeholder (for example the biller's initials or a category icon) instead of failing the screen.
+- This API has a lower rate limit than the others (20 requests per 60 seconds). Cache `logo_url` per `biller_id` and load the image from the URL. Do not call the API every time you render a biller list.
 
 ---
 
@@ -590,6 +617,79 @@ Response (HTTP 200):
 
 ---
 
+### Webhooks (optional) — configure from the merchant dashboard
+
+Instead of relying only on polling, you can receive the final results as webhooks. BBPS webhooks are configured in the BBPS COU merchant dashboard, not through an API.
+
+**Set up (BBPS COU dashboard → Webhooks → Configuration):**
+1. Click **Add webhook** and enter your HTTPS endpoint URL.
+2. **Test** the endpoint. Cashfree sends a sample payload, and you can continue only when your endpoint answers with HTTP 2xx.
+3. Pick the version (`2026-01-01`) and the events to receive.
+4. Optionally set a retry policy for failed deliveries, then save.
+
+You can edit, deactivate or delete an endpoint from the same table. Webhooks run on your Payment Gateway account: if Payment Gateway is not activated for the account, the tab shows an error. In that case, contact Cashfree support.
+
+**Delivery history (Webhooks → Logs):** lists each delivery with its status. You can filter by status and webhook type, and search by entity ID (the `bill_fetch_ref_id`, `ref_id` or `transaction_ref_id`).
+
+**Events:**
+
+| Dashboard event | `event` in payload | Sent when | Reference ID in payload |
+|---|---|---|---|
+| Bill payment status | `BILL_PAYMENT_STATUS` | a bill payment gets a result | `transaction_ref_id` (+ `bill_fetch_ref_id`) |
+| Bill fetch status | `BILL_FETCH_STATUS` | a bill fetch gets a result | `bill_fetch_ref_id` |
+| Bill validation status | `BILL_VALIDATION_STATUS` | a bill validation (`VALIDATE_AND_PAY`) gets a result | `ref_id` |
+| Biller MDM updated | `BILLER_MDM_UPDATED` | a periodic run finds billers updated in the last 24 hours (up to 50 billers per webhook) | `billers[]` (same shape as biller info) |
+
+The dashboard lists events with a `BBPS_` prefix (for example `BBPS_BILL_PAYMENT_STATUS`). The `event` field in the payload uses the plain name.
+
+Example payload (`BILL_PAYMENT_STATUS`; fields with no value are left out):
+```json
+{
+  "webhook_id": "BILL_PAYMENT_1234",
+  "version": "1.0",
+  "event": "BILL_PAYMENT_STATUS",
+  "status": "SUCCESS",
+  "agent_id": "AGENT001",
+  "bill_fetch_ref_id": "REF20241201001",
+  "transaction_ref_id": "TXN20241201001",
+  "approval_ref_num": "APPR123456",
+  "response_code": "000",
+  "response_reason": "Successful",
+  "bill_details": { "customer_params": { "tag": [{ "name": "Consumer Number", "value": "12345678" }] } },
+  "biller_response": { "customer_name": "John Doe", "amount": "1200.00", "cust_conv_fee": "0.00" }
+}
+```
+
+**Verify every webhook before trusting it.** Each request carries:
+
+| Header | Value |
+|---|---|
+| `X-Webhook-Timestamp` | Unix time in milliseconds when the webhook was signed |
+| `X-Webhook-Signature` | hex HMAC-SHA256 of `<X-Webhook-Timestamp>.<raw request body>` |
+| `x-webhook-version` | the version selected for the endpoint (e.g. `2026-01-01`) |
+
+The HMAC key is the **client secret of your Payment Gateway API key**. If you reset the key, webhooks are signed with the new secret from the next delivery.
+
+```javascript
+const crypto = require('crypto');
+
+// rawBody: the request body exactly as received (string/Buffer), before JSON parsing
+function verifyBbpsWebhook(rawBody, headers, clientSecret) {
+  const timestamp = headers['x-webhook-timestamp'];
+  const received = headers['x-webhook-signature'] || '';
+  const expected = crypto
+    .createHmac('sha256', clientSecret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest('hex');
+  return received.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+}
+```
+
+Full payloads for every event are in `references/REFERENCE.md`.
+
+---
+
 ### Wallet — Balance and Ledger
 
 Use `GET /agent/{agentId}/wallet/balance` to check available balance (in INR; can be negative on the shortfall/postfunding model). Use `POST /agent/{agentId}/wallet/ledger` for paginated reconciliation history. Note: `{agentId}` here is the Agent Institution ID (e.g. `AI15`), not the channel-level `agent_id` used in bill fetch/payment. Full schemas in `references/REFERENCE.md`.
@@ -613,4 +713,7 @@ Use `GET /agent/{agentId}/wallet/balance` to check available balance (in INR; ca
 - **Ticket is post-payment** — `txn_reference_id` in the ticket raise must reference a real completed transaction.
 - **Disposition must use a code** — use D11–D32 codes in the `disposition` field; free-text values like `COMPLAINT` are not accepted.
 - **All APIs rate limited** — 100 requests per 60 seconds. Exceeding returns HTTP 429.
+- **Cache biller logos** — call `GET /v1/billers/{biller_id}/logo` once per biller and cache `logo_url`. Treat HTTP 404 as "no logo" and show a placeholder.
+- **Verify BBPS webhooks with the raw body** — compute the HMAC over `<X-Webhook-Timestamp>.<raw body>` with your Payment Gateway client secret, before JSON parsing. Respond with HTTP 2xx quickly and do the processing asynchronously.
+- **Webhooks complement polling, they do not replace it** — keep the status APIs as the fallback when a webhook is late or missing, and process each `webhook_id` + `status` only once, because retries can deliver the same webhook again.
 - **Wallet `agentId` is the institution ID** — the `{agentId}` path parameter in wallet APIs is the Agent Institution ID (e.g. `AI15`), not the channel-level `agent_id` used in bill fetch and payment requests.
