@@ -493,7 +493,7 @@ PayU's mobile SDK family is **CheckoutPro** (org `payu-intrepos`). The merchant 
 
 | PayU | Cashfree |
 |---|---|
-| `npm i payu-non-seam-less-react` | `npm i react-native-cashfree-pg-sdk @cashfreepayments/cashfree-pg-api-contract` |
+| `npm i payu-non-seam-less-react` | `npm i react-native-cashfree-pg-sdk cashfree-pg-api-contract` |
 | `PayUBizSdk.openCheckoutScreen({ payUPaymentParams, payUCheckoutProConfig })` | `CFPaymentGatewayService.doPayment(dropCheckoutPayment)` + `CFPaymentGatewayService.setCallback({ onVerify, onError })` |
 | `generateHash` event → return server hash | Nothing — backend creates the order; pass `payment_session_id` in `session` |
 | `onPaymentSuccess` event → verify server-side | `onVerify(orderId)` → **backend** calls `PGFetchOrder` |
