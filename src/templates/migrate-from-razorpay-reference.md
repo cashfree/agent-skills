@@ -236,10 +236,10 @@ Amounts: Razorpay Java takes paise `int`; Cashfree Java takes rupees `Double`.
 
 | Razorpay | Cashfree |
 |---|---|
-| `razorpay.NewClient(keyId, keySecret)` | `cashfree := cashfreepg.Cashfree{XEnvironment: cashfreepg.SANDBOX, XClientID: &appId, XClientSecret: &secret}` |
+| `razorpay.NewClient(keyId, keySecret)` | `env := cashfreepg.SANDBOX`; `cashfree := cashfreepg.Cashfree{XEnvironment: &env, XClientId: &appId, XClientSecret: &secret}` |
 | `client.Order.Create(data, nil)` | `cashfree.PGCreateOrder(&createOrderRequest, nil, nil, nil)` |
 | `client.Payment.Refund(pid, amount, data, nil)` | `cashfree.PGOrderCreateRefund(orderId, &orderCreateRefundRequest, nil, nil, nil)` |
-| hex HMAC verify | `cashfree.PGVerifyWebhookSignature(signature, rawBody, timestamp)` — returns boolean |
+| hex HMAC verify | `cashfree.PGVerifyWebhookSignature(signature, rawBody, timestamp)` — returns `(*PGWebhookEvent, error)`; non-nil error means mismatch |
 
 ### 4.4 PHP
 

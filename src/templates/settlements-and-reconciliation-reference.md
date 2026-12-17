@@ -270,10 +270,10 @@ var res = cashfree.PGFetchSettlements(req, null, null, null, null, null);
 
 ```go
 req := cashfreepg.FetchSettlementsRequest{
-    Pagination: &cashfreepg.PaginationForSettlements{Limit: 100},
-    Filters:    &cashfreepg.FetchSettlementsFilters{StartDate: &start, EndDate: &end},
+    Pagination: cashfreepg.FetchSettlementsRequestPagination{Limit: 100},
+    Filters:    cashfreepg.FetchSettlementsRequestFilters{StartDate: &start, EndDate: &end},
 }
-res, err := cashfree.PGFetchSettlements(&req, "", "", "", "", nil)
+res, _, err := cashfree.PGFetchSettlements(&req, nil, nil, nil, nil, nil)
 ```
 
 ### Direct REST (Ruby / PHP / any language)

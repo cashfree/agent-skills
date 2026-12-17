@@ -267,7 +267,7 @@ signature := c.Request().Header.Get("x-webhook-signature")
 timestamp := c.Request().Header.Get("x-webhook-timestamp")
 body, _ := io.ReadAll(c.Request().Body)
 rawBody := string(body)
-ok := cashfree.PGVerifyWebhookSignature(signature, rawBody, timestamp) // returns bool in v6
+_, err := cashfree.PGVerifyWebhookSignature(signature, rawBody, timestamp) // non-nil err on signature mismatch
 ```
 
 **PHP:**

@@ -253,7 +253,8 @@ var cryp  = cashfree.PGCustomerInstrumentsFetchCryptogram(customerId, instrument
 ### Go (v6+)
 
 ```go
-cards, _, _ := cashfree.PGCustomerFetchInstruments(customerId, "card", nil, nil, nil)
+instrumentType := "card"
+cards, _, _ := cashfree.PGCustomerFetchInstruments(customerId, &instrumentType, nil, nil, nil)
 card,  _, _ := cashfree.PGCustomerFetchInstrument(customerId, instrumentId, nil, nil, nil)
 _,     _, _  = cashfree.PGCustomerDeleteInstrument(customerId, instrumentId, nil, nil, nil)
 cryp,  _, _ := cashfree.PGCustomerInstrumentsFetchCryptogram(customerId, instrumentId, nil, nil, nil)

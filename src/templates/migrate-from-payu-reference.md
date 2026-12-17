@@ -293,7 +293,7 @@ Amounts: both PayU and Cashfree use rupees; Cashfree Java takes a `Double`.
 
 | PayU | Cashfree |
 |---|---|
-| `sha512.New()` over the pipe string | `cashfree := cashfreepg.Cashfree{XEnvironment: cashfreepg.SANDBOX, XClientID: &appId, XClientSecret: &secret}` |
+| `sha512.New()` over the pipe string | `env := cashfreepg.SANDBOX`; `cashfree := cashfreepg.Cashfree{XEnvironment: &env, XClientId: &appId, XClientSecret: &secret}` |
 | `http.PostForm(".../_payment", ...)` | `cashfree.PGCreateOrder(&createOrderRequest, nil, nil, nil)` |
 | `verify_payment` post | `cashfree.PGFetchOrder(orderId, nil, nil, nil)` |
 | `cancel_refund_transaction` post | `cashfree.PGOrderCreateRefund(orderId, &orderCreateRefundRequest, nil, nil, nil)` |

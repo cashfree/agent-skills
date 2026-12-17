@@ -171,18 +171,20 @@ import cashfreepg "github.com/cashfree/cashfree-pg/v6"
 // BEFORE (Sandbox)
 clientId := "TEST_xxxxxxxxxxxxx"
 clientSecret := "TEST_xxxxxxxxxxxxx"
+env := cashfreepg.SANDBOX
 cashfree := cashfreepg.Cashfree{
-    XEnvironment:  cashfreepg.SANDBOX,
-    XClientID:     &clientId,
+    XEnvironment:  &env,
+    XClientId:     &clientId,
     XClientSecret: &clientSecret,
 }
 
 // AFTER (Production)
 clientId = os.Getenv("CASHFREE_APP_ID")       // "PROD_xxxxxxxxxxxxx"
 clientSecret = os.Getenv("CASHFREE_SECRET_KEY") // "PROD_xxxxxxxxxxxxx"
+env = cashfreepg.PRODUCTION
 cashfree = cashfreepg.Cashfree{
-    XEnvironment:  cashfreepg.PRODUCTION,
-    XClientID:     &clientId,
+    XEnvironment:  &env,
+    XClientId:     &clientId,
     XClientSecret: &clientSecret,
 }
 ```

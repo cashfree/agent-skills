@@ -138,10 +138,11 @@ import cashfreepg "github.com/cashfree/cashfree-pg/v6"
 
 xClientId := "<app_id>"
 xClientSecret := "<secret_key>"
+env := cashfreepg.SANDBOX // or cashfreepg.PRODUCTION
 
 cashfree := cashfreepg.Cashfree{
-    XEnvironment:  cashfreepg.SANDBOX, // or cashfreepg.PRODUCTION
-    XClientID:     &xClientId,
+    XEnvironment:  &env,
+    XClientId:     &xClientId,
     XClientSecret: &xClientSecret,
 }
 ```
@@ -292,7 +293,7 @@ func createOrder() (*cashfreepg.OrderEntity, error) {
     request := cashfreepg.CreateOrderRequest{
         OrderAmount:   100.00,
         OrderCurrency: "INR",
-        CustomerDetails: cashfreepg.CustomerDetails{
+        CustomerDetails: &cashfreepg.CustomerDetails{
             CustomerId:    "customer_123",
             CustomerPhone: "9999999999",
         },
@@ -386,7 +387,10 @@ System.out.println(response.getData().getOrderStatus());
 ```go
 // Go (v6+)
 response, _, err := cashfree.PGFetchOrder(orderId, nil, nil, nil)
-fmt.Println(response.OrderStatus)
+if err != nil {
+    return err
+}
+fmt.Println(*response.OrderStatus)
 ```
 
 ### Step 4: Process Webhooks
