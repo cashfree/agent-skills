@@ -5,7 +5,7 @@ description: >
   detailed domain/app whitelisting rules and requirements, mobile production testing
   (Cashfree Integrity), decision rules for environment and credential management,
   common go-live mistakes, production rate limits, or API best practices.
-  Always read go-live/SKILL.md first for the step-by-step go-live workflow.
+  Always read pg/go-live/SKILL.md first for the step-by-step go-live workflow.
 ---
 
 # Cashfree Payment Gateway — Go-Live Reference

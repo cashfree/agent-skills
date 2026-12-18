@@ -9,7 +9,7 @@ description: >
 
 # Changelog — Verification / Secure ID (VRS)
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema. **As-of 2026-06-23.** Sources: repos `cashfree-verification-sdk-{java,nodejs,php,python}`, `cashfree-kyc-verification-sdk-{android,ios}`, `KycVerificationSdk`, `react-native-digilocker`; registries (npm, PyPI, Maven Central, Cashfree Maven, Packagist, CocoaPods); `cashfree/docs` (`openapi/vrs/*.yaml`, `api-reference/vrs/**`). "Verification / Secure ID" is a **distinct product from PG**, with its own SDKs and its own `x-api-version`.
+> Read `../SKILL.md` §2 for the entry schema. **As-of 2026-06-23.** Sources: repos `cashfree-verification-sdk-{java,nodejs,php,python}`, `cashfree-kyc-verification-sdk-{android,ios}`, `KycVerificationSdk`, `react-native-digilocker`; registries (npm, PyPI, Maven Central, Cashfree Maven, Packagist, CocoaPods); `cashfree/docs` (`openapi/vrs/*.yaml`, `api-reference/vrs/**`). "Verification / Secure ID" is a **distinct product from PG**, with its own SDKs and its own `x-api-version`.
 
 ---
 

@@ -80,7 +80,7 @@ cashfree.XApiVersion = "2025-01-01";   // public field, default "2026-01-01" (cu
 
 > **Docs caveat:** some Cashfree doc pages still show `2025-01-01` defaults in their examples. Always send `x-api-version` explicitly if you need to be certain which contract you are on.
 
-See the `changelog` skill → `references/pg-api-versions.md` for the full reconciliation.
+See `changelog/references/pg-api-versions.md` for the full reconciliation.
 
 ---
 

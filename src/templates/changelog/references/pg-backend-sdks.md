@@ -9,7 +9,7 @@ description: >
 
 # Changelog — PG Backend SDKs
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema and §4 for cross-cutting truths. **Base data as-of 2026-06-23**; current registry versions and the .NET NuGet status **re-verified 2026-10-16**. Gathered via `gh api` (GitHub tags/releases/contents) and the language registries (npm, PyPI, Maven Central, pkg.go.dev, Packagist, NuGet), cross-checked against registry web pages.
+> Read `../SKILL.md` §2 for the entry schema and §4 for cross-cutting truths. **Base data as-of 2026-06-23**; current registry versions and the .NET NuGet status **re-verified 2026-10-16**. Gathered via `gh api` (GitHub tags/releases/contents) and the language registries (npm, PyPI, Maven Central, pkg.go.dev, Packagist, NuGet), cross-checked against registry web pages.
 
 ---
 

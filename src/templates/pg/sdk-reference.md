@@ -4,7 +4,7 @@ description: >
   Reference material for the Backend SDK skill. Read this when you need:
   the complete SDK method map, refunds, settlements, payment links, pre-authorization,
   token vault (saved instruments), S2S payment (PGPayOrder), or error handling patterns.
-  Always read backend-sdks/SKILL.md first for installation and core flow.
+  Always read pg/backend-sdks/SKILL.md first for installation and core flow.
 ---
 
 # Cashfree Payment Gateway — Backend SDK Reference

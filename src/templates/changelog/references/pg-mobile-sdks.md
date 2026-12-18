@@ -9,7 +9,7 @@ description: >
 
 # Changelog — PG Mobile SDKs
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema. **As-of 2026-06-23.** **Primary source = `cashfree/docs` → `payments/developers/changelog/{android,ios,flutter,react-native,cordova}.mdx`** (Cashfree's own dated per-version notes), corroborated with Maven Central, pub.dev, npm, CocoaPods trunk, and the SDK repos.
+> Read `../SKILL.md` §2 for the entry schema. **As-of 2026-06-23.** **Primary source = `cashfree/docs` → `payments/developers/changelog/{android,ios,flutter,react-native,cordova}.mdx`** (Cashfree's own dated per-version notes), corroborated with Maven Central, pub.dev, npm, CocoaPods trunk, and the SDK repos.
 
 > Convention: "Breaking?" is **Yes** only where the docs note an explicit deprecation/replacement or an enforced platform/min-OS bump. Platform/toolchain bumps (Android API level, Xcode, min iOS) are "drop-in at the call-site, breaking at build/host-config level."
 
