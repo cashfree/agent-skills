@@ -390,7 +390,9 @@ response, _, err := cashfree.PGFetchOrder(orderId, nil, nil, nil)
 if err != nil {
     return err
 }
-fmt.Println(*response.OrderStatus)
+if response.OrderStatus != nil {
+    fmt.Println(*response.OrderStatus)
+}
 ```
 
 ### Step 4: Process Webhooks
