@@ -155,7 +155,7 @@ cashfree-skills/
 
 | Framework | Skills Location | Manifest File |
 |-----------|----------------|---------------|
-| Claude Code | `.claude/skills/` | `CLAUDE.md` (project root) |
+| Claude Code | `.claude/skills/cashfree-*/` | `CLAUDE.md` (project root) |
 | Cursor | `.cursor/cashfree-skills/` | `.cursor/rules/cashfree.mdc` |
 | OpenCode | `.opencode/skills/cashfree-skills/` | `AGENTS.md` (project root) |
 | VS Code Copilot | `.github/skills/cashfree-skills/` | `.github/copilot-instructions.md` |
@@ -163,7 +163,11 @@ cashfree-skills/
 | Antigravity | `.agent/skills/cashfree-skills/` | `AGENTS.md` (project root) |
 | GitHub Copilot CLI | `.github/skills/cashfree-skills/` | `.github/copilot-instructions.md` |
 | OpenAI Codex CLI | `.agents/skills/cashfree-skills/` | `AGENTS.md` (project root) |
-| Kiro | `.kiro/skills/` | `.kiro/steering/cashfree.md` |
+| Kiro | `.kiro/skills/cashfree-*/` | `.kiro/steering/cashfree.md` |
+
+Claude Code and Kiro read skills straight from `.claude/skills/` and `.kiro/skills/`, next to your team's own skills. There every top-level folder above gets a `cashfree-` prefix (`.claude/skills/cashfree-getting-started/SKILL.md`, `.claude/skills/cashfree-pg/apis/SKILL.md`), so each skill is still its own `/` command and can't collide with yours. The CLI adds `.claude/skills/cashfree-*/` (or `.kiro/skills/cashfree-*/`) to `.gitignore`, so your own skills stay tracked.
+
+In those two folders the CLI never writes to or deletes a skill folder whose `SKILL.md` lacks the `cashfree-skills-version` marker. Versions up to 0.3.2 installed Claude Code and Kiro skills in unprefixed folders. `add` and `update` move them: they write the prefixed folders, delete the files they installed in the old ones (and folders left empty), replace the `.claude/skills/` / `.kiro/skills/` line in `.gitignore`, and point the manifest at the new paths. Anything else you put in those folders stays.
 
 ### Manifest File
 
