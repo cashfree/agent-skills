@@ -38,6 +38,15 @@ export function getSkillsBasePath(framework: Framework): string {
 }
 
 /**
+ * Returns the prefix for each top-level skill folder. Claude Code and Kiro keep
+ * skills directly in the project's own skills folder (one `/` command each), so
+ * the prefix keeps Cashfree's folders apart from the team's.
+ */
+export function getSkillDirPrefix(framework: Framework): string {
+    return framework === "claude-code" || framework === "kiro" ? "cashfree-" : "";
+}
+
+/**
  * Returns the manifest file path (from project root) and format.
  * Based on each framework's official manifest convention.
  */

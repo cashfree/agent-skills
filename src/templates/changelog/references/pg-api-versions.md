@@ -9,7 +9,7 @@ description: >
 
 # Changelog — PG REST API Version Line (`x-api-version`)
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema. **Base data as-of 2026-06-23**; the version-line status was **re-verified against the live docs on 2026-10-16** (`2026-01-01` is now the published latest). Sourced from the `cashfree/docs` repo (`main`), the published OpenAPI specs in that repo, the public docs site, and the SDK source repos. Conflicts are called out, not smoothed over.
+> Read `../SKILL.md` §2 for the entry schema. **Base data as-of 2026-06-23**; the version-line status was **re-verified against the live docs on 2026-10-16** (`2026-01-01` is now the published latest). Sourced from the `cashfree/docs` repo (`main`), the published OpenAPI specs in that repo, the public docs site, and the SDK source repos. Conflicts are called out, not smoothed over.
 
 The REST API version is set per request via the `x-api-version: <DATE>` header. It is **independent of the SDK version** (see `pg-backend-sdks.md`).
 

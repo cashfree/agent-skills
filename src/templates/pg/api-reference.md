@@ -5,7 +5,7 @@ description: >
   payment method objects (Card, UPI, Netbanking, Wallet, EMI, Paylater, Bank Transfer),
   advanced workflows (Native OTP, UPI Collect, Refunds, Pre-Authorization),
   rate limits, error codes, or common integration pitfalls.
-  Always read apis/SKILL.md first for the core flow.
+  Always read pg/apis/SKILL.md first for the core flow.
 ---
 
 # Cashfree Payment Gateway — S2S REST API Reference

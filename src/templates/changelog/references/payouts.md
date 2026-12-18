@@ -8,7 +8,7 @@ description: >
 
 # Changelog — Payouts
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema. **As-of 2026-06-23.** Sources: repos `cashfree-payout`, `cashfree-payout-sdk-{nodejs,python,java,php,dotnet}`; `cashfree/docs` (`payouts/payouts/change-log-payouts.mdx`, `openapi/payouts/*.yaml`); registry metadata (npm, PyPI, Maven Central, Packagist, NuGet).
+> Read `../SKILL.md` §2 for the entry schema. **As-of 2026-06-23.** Sources: repos `cashfree-payout`, `cashfree-payout-sdk-{nodejs,python,java,php,dotnet}`; `cashfree/docs` (`payouts/payouts/change-log-payouts.mdx`, `openapi/payouts/*.yaml`); registry metadata (npm, PyPI, Maven Central, Packagist, NuGet).
 
 > ⚠️ **The product changelog (`change-log-payouts.mdx`) is month-bucketed feature notes with NO version numbers and NO `x-api-version` dates** — it cannot date SDK or API releases. All dates below come from git tags + registry timestamps + OpenAPI specs.
 

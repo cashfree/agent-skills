@@ -5,7 +5,7 @@ description: >
   iOS (Swift/Objective-C), Flutter (Dart), React Native (TypeScript), or Cordova (JavaScript)
   platform-specific installation and code, UPI Intent checkout per platform,
   or common mobile integration mistakes.
-  Always read mobile-sdks/SKILL.md first for the integration architecture and Android example.
+  Always read pg/mobile-sdks/SKILL.md first for the integration architecture and Android example.
 ---
 
 # Cashfree Payment Gateway — Mobile SDK Reference

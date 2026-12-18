@@ -39,6 +39,10 @@ export function logSkipped(file: string): void {
     console.log(chalk.dim(`  Skipped ${file} (already exists)`));
 }
 
+export function logRemoved(file: string): void {
+    console.log(chalk.red(`  Removed ${file}`));
+}
+
 const VERSION_KEY = 'cashfree-skills-version';
 const NPM_REGISTRY_URL =
     'https://registry.npmjs.org/@cashfreepayments/agent-skills/latest';
@@ -179,6 +183,24 @@ export async function ensureGitignoreEntry(
 
     const needsLeadingNewline = existing.length > 0 && !existing.endsWith('\n');
     await fs.appendFile(gitignorePath, (needsLeadingNewline ? '\n' : '') + normalized + '\n');
+}
+
+/**
+ * Removes every .gitignore line that is exactly `line`. Leaves the file
+ * untouched when there is no such line.
+ */
+export async function removeGitignoreLine(projectPath: string, line: string): Promise<void> {
+    const path = await import('path');
+    const gitignorePath = path.join(projectPath, '.gitignore');
+    if (!(await fs.pathExists(gitignorePath))) return;
+
+    const existing = await fs.readFile(gitignorePath, 'utf8');
+    const lines = existing.split('\n');
+    const kept = lines.filter((l) => l.replace(/\r$/, '') !== line);
+    if (kept.length === lines.length) return;
+
+    await fs.writeFile(gitignorePath, kept.join('\n'));
+    console.log(chalk.red(`  Removed ${line} from .gitignore`));
 }
 
 /**

@@ -12,11 +12,10 @@ import {
     getSkillsBasePath,
     getManifestConfig,
 } from "./config.js";
-import { generateManifestContent } from "./templates/manifest.js";
-import { createManifestFile, ensureGitignoreEntry } from "./generators/utils.js";
 import {
     autoUpgradeIfStale,
     detectInstalledState,
+    installManifestAndGitignore,
     installSkillsForFramework,
 } from "./install.js";
 import {
@@ -150,7 +149,7 @@ program
             console.log(chalk.dim(`   Manifest: ${manifestConfig.path}`));
 
             try {
-                const installed = await detectInstalledState(projectPath, skillsBasePath);
+                const installed = await detectInstalledState(projectPath, framework);
                 let overwrite = false;
                 let skipFiles = false;
 
@@ -170,9 +169,7 @@ program
                 if (!skipFiles) {
                     await installSkillsForFramework(framework, projectPath, pkg.version, overwrite);
                 } else {
-                    const manifestContent = generateManifestContent(skillsBasePath, manifestConfig.format);
-                    await createManifestFile(projectPath, manifestConfig.path, manifestContent);
-                    await ensureGitignoreEntry(projectPath, skillsBasePath);
+                    await installManifestAndGitignore(framework, projectPath);
                 }
 
                 succeededFrameworks.push(framework);
@@ -220,7 +217,7 @@ program
         } else {
             const detected: Framework[] = [];
             for (const f of FRAMEWORKS) {
-                const s = await detectInstalledState(projectPath, getSkillsBasePath(f.value));
+                const s = await detectInstalledState(projectPath, f.value);
                 if (s.state !== "absent") detected.push(f.value);
             }
             if (detected.length === 0) {
@@ -240,7 +237,7 @@ program
             console.log(chalk.blue(`\n📦 ${frameworkName}`));
             console.log(chalk.dim(`   Skills: ${skillsBasePath}/`));
 
-            const installed = await detectInstalledState(projectPath, skillsBasePath);
+            const installed = await detectInstalledState(projectPath, framework);
             if (installed.state === "versioned" && installed.version === pkg.version) {
                 console.log(chalk.green(`   ✓ Already up to date (v${pkg.version})`));
                 continue;

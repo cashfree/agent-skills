@@ -8,7 +8,7 @@ description: >
 
 # Changelog — PG Web / JS SDKs
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema. **As-of 2026-06-23.** Sources: `gh api` (tags/releases/commits), the npm registry JSON API, the served `https://sdk.cashfree.com/js/v3/cashfree.js`, and the `cashfree/docs` repo.
+> Read `../SKILL.md` §2 for the entry schema. **As-of 2026-06-23.** Sources: `gh api` (tags/releases/commits), the npm registry JSON API, the served `https://sdk.cashfree.com/js/v3/cashfree.js`, and the `cashfree/docs` repo.
 
 > **Read this first — "v3" is not a semver.** The `v3` in `https://sdk.cashfree.com/js/v3/cashfree.js` denotes the **API version line (2022-09-01)** the SDK pairs with, **not** the JS file's version. The actual artifact ships as npm **`@cashfreepayments/cashfree-js` 1.0.x**. The CDN exposes only the `/js/v3/` path and always serves the latest of the v3 line — **there is no pinnable sub-version on the CDN** (docs `payments/online/element/overview.mdx`).
 

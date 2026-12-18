@@ -9,7 +9,7 @@ description: >
 
 # Changelog — Subscriptions
 
-> Read `../changelog.md` (SKILL.md) §2 for the entry schema. **As-of 2026-06-23.** Sources: `cashfree/docs` (OpenAPI specs + API-reference `.mdx`), the PG SDK source/releases, and the `android-subscription-sdk` sample. Every version/endpoint/method claim was checked against a spec, source file, or release note.
+> Read `../SKILL.md` §2 for the entry schema. **As-of 2026-06-23.** Sources: `cashfree/docs` (OpenAPI specs + API-reference `.mdx`), the PG SDK source/releases, and the `android-subscription-sdk` sample. Every version/endpoint/method claim was checked against a spec, source file, or release note.
 
 ## How Subscriptions is versioned (read first — there are TWO products)
 

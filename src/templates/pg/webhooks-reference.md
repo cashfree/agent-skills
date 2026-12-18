@@ -4,7 +4,7 @@ description: >
   Reference material for the Webhooks skill. Read this when you need:
   full event payload structures (payment success, failed, refund, settlement, token vault),
   idempotency implementation, retry policy configuration, IP whitelisting, or troubleshooting.
-  Always read webhooks/SKILL.md first for setup and signature verification.
+  Always read pg/webhooks/SKILL.md first for setup and signature verification.
 ---
 
 # Cashfree Payment Gateway — Webhook Reference
