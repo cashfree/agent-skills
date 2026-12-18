@@ -112,7 +112,7 @@ func createRefund(orderId string, amount float64, refundId string) (*cashfreepg.
     speed := "STANDARD"
     request := cashfreepg.OrderCreateRefundRequest{
         RefundAmount: amount,
-        RefundId:     refundId,
+        RefundId:     &refundId,
         RefundNote:   &note,
         RefundSpeed:  &speed,
     }

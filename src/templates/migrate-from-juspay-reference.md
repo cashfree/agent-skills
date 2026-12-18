@@ -289,7 +289,7 @@ if (order.data.order_status === "PAID") {
 
 | Juspay | Cashfree |
 |---|---|
-| `http.NewRequest` with Basic Auth and Juspay headers | `cashfree := cashfreepg.Cashfree{XEnvironment: cashfreepg.SANDBOX, XClientID: &appId, XClientSecret: &secret}` |
+| `http.NewRequest` with Basic Auth and Juspay headers | `env := cashfreepg.SANDBOX`; `cashfree := cashfreepg.Cashfree{XEnvironment: &env, XClientId: &appId, XClientSecret: &secret}` |
 | `/orders/{order_id}/refunds` with `unique_request_id` | `cashfree.PGOrderCreateRefund(orderId, &orderCreateRefundRequest, nil, nil, nil)` with `refund_id` |
 | `status == "CHARGED"` | `order_status == "PAID"` |
 

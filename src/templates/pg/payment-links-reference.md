@@ -260,7 +260,7 @@ req := cashfreepg.CreateLinkRequest{
     LinkId:        stringPtr("invoice_" + invoiceId + "_v1"),
     LinkAmount:    5000.0,
     LinkCurrency:  "INR",
-    LinkPurpose:   "Invoice " + invoiceId,
+    LinkPurpose:   stringPtr("Invoice " + invoiceId),
     CustomerDetails: cashfreepg.LinkCustomerDetailsEntity{CustomerPhone: phone},
 }
 created, _, err := cashfree.PGCreateLink(&req, nil, nil, nil)

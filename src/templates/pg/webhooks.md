@@ -237,22 +237,25 @@ public String handlePost(HttpServletRequest request) throws IOException {
 ```go
 import cashfreepg "github.com/cashfree/cashfree-pg/v6"
 
-clientId := "<x-client-id>"
-clientSecret := "<x-client-secret>"
-cashfree := cashfreepg.Cashfree{
-    XEnvironment:  cashfreepg.SANDBOX,
-    XClientID:     &clientId,
-    XClientSecret: &clientSecret,
-}
+var (
+    clientId     = "<x-client-id>"
+    clientSecret = "<x-client-secret>"
+    env          = cashfreepg.SANDBOX
+    cashfree     = cashfreepg.Cashfree{
+        XEnvironment:  &env,
+        XClientId:     &clientId,
+        XClientSecret: &clientSecret,
+    }
+)
 
 func Webhook(c echo.Context) error {
     body, _ := io.ReadAll(c.Request().Body)
-    ok := cashfree.PGVerifyWebhookSignature(
+    _, err := cashfree.PGVerifyWebhookSignature(
         c.Request().Header.Get("x-webhook-signature"),
         string(body),
         c.Request().Header.Get("x-webhook-timestamp"),
     )
-    if !ok {
+    if err != nil {
         return c.String(400, "Invalid signature")
     }
     return c.String(200, "OK")

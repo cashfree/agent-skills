@@ -265,8 +265,9 @@ var all     = cashfree.PGOrderFetchRefunds(orderId, null, null, null);
 ```go
 note := "Customer requested"
 speed := "STANDARD"
+refundId := fmt.Sprintf("refund_%s_%d", orderId, time.Now().Unix())
 req := cashfreepg.OrderCreateRefundRequest{
-    RefundId:     fmt.Sprintf("refund_%s_%d", orderId, time.Now().Unix()),
+    RefundId:     &refundId,
     RefundAmount: 50.0,
     RefundNote:   &note,
     RefundSpeed:  &speed,
