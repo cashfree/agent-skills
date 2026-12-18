@@ -415,7 +415,7 @@ Full Cashfree subscription flow: `subscriptions/SKILL.md` and `subscriptions/ref
 
 | Razorpay | Cashfree |
 |---|---|
-| `npm i react-native-razorpay` | `npm i react-native-cashfree-pg-sdk @cashfreepayments/cashfree-pg-api-contract` |
+| `npm i react-native-razorpay` | `npm i react-native-cashfree-pg-sdk cashfree-pg-api-contract` |
 | `RazorpayCheckout.open(options).then(data => ...)` | `CFPaymentGatewayService.doPayment(dropCheckoutPayment)` + `CFPaymentGatewayService.setCallback({ onVerify, onError })` |
 | `options.key = keyId` | Nothing — pass `payment_session_id` in `session` |
 | Response `{ razorpay_payment_id, razorpay_order_id, razorpay_signature }` → verify server-side | Callback gives `orderID` → **backend** calls `PGFetchOrder` |
